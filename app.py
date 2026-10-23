@@ -184,3 +184,7 @@ def login():
 def logout():
     session.clear()
     return redirect("/")
+
+# Run the server locally
+if __name__ == '__main__':
+    app.run(debug=True)
