@@ -145,25 +145,43 @@ Bootstrap was used to speed up UI development while still allowing customization
     ```
     pip install -r requirements.txt
     ```
-5. Create the `todo.db` database:
-  - Schema:
-  ```
-    CREATE TABLE users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT NOT NULL,
-      email TEXT UNIQUE NOT NULL,
-      hash TEXT NOT NULL
-      );
-  ```
-  ```
-    CREATE TABLE tasks (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      complete INTEGER DEFAULT 0,
-      user_id INTEGER NOT NULL,
-      FOREIGN KEY(user_id) REFERENCES users(id)
-    );
-  ```
+5. Create the `todo.db` database and tables. From the project root, run:
+
+   ```bash
+   python3 - <<'PY'
+   import sqlite3
+
+   with sqlite3.connect("todo.db") as db:
+       db.executescript(
+           """
+           CREATE TABLE IF NOT EXISTS users (
+               id INTEGER PRIMARY KEY AUTOINCREMENT,
+               username TEXT NOT NULL,
+               email TEXT UNIQUE NOT NULL,
+               hash TEXT NOT NULL
+           );
+
+           CREATE TABLE IF NOT EXISTS tasks (
+               id INTEGER PRIMARY KEY AUTOINCREMENT,
+               title TEXT NOT NULL,
+               complete INTEGER DEFAULT 0,
+               user_id INTEGER NOT NULL,
+               FOREIGN KEY (user_id) REFERENCES users(id)
+           );
+           """
+       )
+   PY
+   ```
+
+   On Windows, open Python with `python` and enter the `import sqlite3` block
+   above. The command creates `todo.db` if it does not exist and does not
+   delete existing data if it is run again.
+
+   Verify the tables with:
+
+   ```bash
+   python3 -c "import sqlite3; db = sqlite3.connect('todo.db'); print(db.execute(\"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\").fetchall())"
+   ```
 
 6. Run the Flask app:
     ```
